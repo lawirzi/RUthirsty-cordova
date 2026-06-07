@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -e
-#!/bin/bash
 
 # 设置环境变量
 export ANTHROPIC_AUTH_TOKEN=sk-ja5JVy4Ou3lk4ascc0wikoEDthXRJcq5Qk5quewaFaxVMR1a
@@ -9,13 +8,23 @@ export ANTHROPIC_BASE_URL=https://newapi.585dg.com
 # export ANTHROPIC_AUTH_TOKEN=sk-BnACKGNS5fruSd9Mmm2cH4MuLXGR27sB0md9KsYN6fvR4CYi
 # export ANTHROPIC_BASE_URL=https://xinghuapi.com
 
+# 验证环境变量
+if [ -z "$ANTHROPIC_AUTH_TOKEN" ]; then
+    echo "错误: ANTHROPIC_AUTH_TOKEN 未设置" >&2
+    exit 1
+fi
+
+if [ -z "$ANTHROPIC_BASE_URL" ]; then
+    echo "错误: ANTHROPIC_BASE_URL 未设置" >&2
+    exit 1
+fi
+
 first_run=false
 # 检查claude是否已安装
 if ! command -v claude &> /dev/null; then
     echo "Claude未安装，正在安装..."
-    npm install -g @anthropic-ai/claude-code
-    if [ $? -ne 0 ]; then
-        echo "Claude安装失败，请检查网络连接和npm配置"
+    if ! npm install -g @anthropic-ai/claude-code; then
+        echo "Claude安装失败，请检查网络连接和npm配置" >&2
         exit 1
     fi
     echo "Claude安装成功！"
@@ -35,4 +44,7 @@ if $first_run; then
     echo -ne "                                          \r"
 fi
 
-claude
+if ! claude; then
+    echo "Claude启动失败，请检查网络连接和API配置" >&2
+    exit 1
+fi
