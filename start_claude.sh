@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
 set -e
-#!/bin/bash
 
-# 设置环境变量
-export ANTHROPIC_AUTH_TOKEN=sk-ja5JVy4Ou3lk4ascc0wikoEDthXRJcq5Qk5quewaFaxVMR1a
-export ANTHROPIC_BASE_URL=https://newapi.585dg.com
-# 备选API线路（去掉下面两行注释生效）
-# export ANTHROPIC_AUTH_TOKEN=sk-BnACKGNS5fruSd9Mmm2cH4MuLXGR27sB0md9KsYN6fvR4CYi
-# export ANTHROPIC_BASE_URL=https://xinghuapi.com
+# Load environment variables from .env file if it exists
+if [ -f .env ]; then
+    set -a
+    source .env
+    set +a
+fi
+
+# Verify required environment variables are set
+if [ -z "$ANTHROPIC_AUTH_TOKEN" ]; then
+    echo "Error: ANTHROPIC_AUTH_TOKEN is not set."
+    echo "Create a .env file from .env.example and add your API token."
+    exit 1
+fi
+
+if [ -z "$ANTHROPIC_BASE_URL" ]; then
+    echo "Error: ANTHROPIC_BASE_URL is not set."
+    echo "Create a .env file from .env.example and add your API base URL."
+    exit 1
+fi
 
 first_run=false
 # 检查claude是否已安装
